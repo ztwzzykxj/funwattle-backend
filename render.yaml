@@ -1,0 +1,18 @@
+# render.yaml - Render.com 部署配置
+# 将此文件放在 backend/ 目录下
+
+services:
+  - type: web
+    name: funwattle-backend
+    env: python
+    region: sydney
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /api
+    envVars:
+      - key: DEBUG
+        value: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: USE_SQLITE
+        value: true

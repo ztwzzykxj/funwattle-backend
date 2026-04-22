@@ -1,0 +1,113 @@
+{
+  "articulation": {
+    "r_sound": [
+      {"word": "rabbit", "phrase": "The rabbit hops", "sentence": "I see a fluffy rabbit in the garden."},
+      {"word": "rainbow", "phrase": "A beautiful rainbow", "sentence": "There is a rainbow after the rain."},
+      {"word": "car", "phrase": "Red car", "sentence": "The car is driving fast on the road."},
+      {"word": "tree", "phrase": "Big green tree", "sentence": "The tree has green leaves."},
+      {"word": "red", "phrase": "Red apple", "sentence": "The apple is red and sweet."},
+      {"word": "radio", "phrase": "Listen to the radio", "sentence": "We listen to music on the radio."},
+      {"word": "river", "phrase": "Long river", "sentence": "The river flows to the ocean."},
+      {"word": "brother", "phrase": "My brother", "sentence": "I play with my brother every day."}
+    ],
+    "s_sound": [
+      {"word": "sun", "phrase": "Bright sun", "sentence": "The sun is shining in the sky."},
+      {"word": "sea", "phrase": "Blue sea", "sentence": "I like to swim in the sea."},
+      {"word": "sock", "phrase": "Warm sock", "sentence": "I put on my warm socks."},
+      {"word": "house", "phrase": "Big house", "sentence": "My house has three bedrooms."},
+      {"word": "bus", "phrase": "School bus", "sentence": "The school bus comes every morning."},
+      {"word": "grass", "phrase": "Green grass", "sentence": "The grass is green in the park."}
+    ],
+    "th_sound": [
+      {"word": "thumb", "phrase": "Little thumb", "sentence": "I hurt my thumb playing ball."},
+      {"word": "three", "phrase": "Count to three", "sentence": "One, two, three, four, five!"},
+      {"word": "think", "phrase": "Think about it", "sentence": "I think about my friends every day."},
+      {"word": "mother", "phrase": "My mother", "sentence": "My mother cooks delicious food."},
+      {"word": "father", "phrase": "My father", "sentence": "My father plays football with me."},
+      {"word": "bath", "phrase": "Take a bath", "sentence": "I take a bath before bedtime."}
+    ],
+    "l_sound": [
+      {"word": "lion", "phrase": "Strong lion", "sentence": "The lion is the king of the jungle."},
+      {"word": "ball", "phrase": "Red ball", "sentence": "I kick the ball with my foot."},
+      {"word": "apple", "phrase": "Red apple", "sentence": "I eat an apple every day."},
+      {"word": "milk", "phrase": "Cold milk", "sentence": "I drink milk for strong bones."},
+      {"word": "elephant", "phrase": "Big elephant", "sentence": "The elephant has a long trunk."},
+      {"word": "yellow", "phrase": "Yellow sun", "sentence": "The sun is yellow and bright."}
+    ]
+  },
+  "language_building": {
+    "vocabulary": [
+      {"category": "animals", "words": ["dog", "cat", "bird", "fish", "horse", "cow", "pig", "sheep"]},
+      {"category": "colors", "words": ["red", "blue", "green", "yellow", "orange", "purple", "pink", "black", "white"]},
+      {"category": "shapes", "words": ["circle", "square", "triangle", "rectangle", "star", "heart"]},
+      {"category": "emotions", "words": ["happy", "sad", "angry", "scared", "excited", "tired", "surprised"]},
+      {"category": "weather", "words": ["sunny", "rainy", "cloudy", "windy", "snowy", "hot", "cold"]}
+    ],
+    "opposites": [
+      {"word": "big", "opposite": "small"},
+      {"word": "tall", "opposite": "short"},
+      {"word": "fast", "opposite": "slow"},
+      {"word": "hot", "opposite": "cold"},
+      {"word": "light", "opposite": "heavy"},
+      {"word": "wet", "opposite": "dry"},
+      {"word": "happy", "opposite": "sad"},
+      {"word": "loud", "opposite": "quiet"},
+      {"word": "day", "opposite": "night"},
+      {"word": "up", "opposite": "down"}
+    ],
+    "categories": [
+      {"name": "fruits", "items": ["apple", "banana", "orange", "grape", "strawberry", "watermelon"]},
+      {"name": "vehicles", "items": ["car", "bus", "train", "plane", "boat", "bicycle"]},
+      {"name": "clothing", "items": ["shirt", "pants", "shoes", "hat", "socks", "jacket"]},
+      {"name": "furniture", "items": ["chair", "table", "bed", "sofa", "desk", "cupboard"]},
+      {"name": "body_parts", "items": ["head", "eye", "nose", "mouth", "hand", "foot", "arm", "leg"]}
+    ]
+  },
+  "comprehension": {
+    "questions_who": [
+      {"question": "Who is the main character?", "answer": "The main character is [name]."},
+      {"question": "Who are the friends in the story?", "answer": "The friends are [names]."},
+      {"question": "Who helped them?", "answer": "[Name] helped them."}
+    ],
+    "questions_what": [
+      {"question": "What happened in the story?", "answer": "The story is about [event]."},
+      {"question": "What did they find?", "answer": "They found [item]."},
+      {"question": "What is your favorite part?", "answer": "My favorite part is when [event]."}
+    ],
+    "questions_where": [
+      {"question": "Where does the story take place?", "answer": "The story takes place in [location]."},
+      {"question": "Where did they go?", "answer": "They went to [place]."},
+      {"question": "Where is the [item]?", "answer": "The [item] is [location]."}
+    ],
+    "questions_why": [
+      {"question": "Why did that happen?", "answer": "Because [reason]."},
+      {"question": "Why was the character happy?", "answer": "The character was happy because [reason]."},
+      {"question": "Why do you think that?", "answer": "I think that because [reason]."}
+    ],
+    "questions_how": [
+      {"question": "How did they solve the problem?", "answer": "They solved it by [action]."},
+      {"question": "How do you feel about that?", "answer": "I feel [emotion] about that."},
+      {"question": "How would you fix it?", "answer": "I would fix it by [action]."}
+    ]
+  },
+  "sentences": {
+    "descriptions": [
+      "The cat is sleeping on the bed.",
+      "I see a big dog in the park.",
+      "She is playing with her friends.",
+      "They are eating lunch together.",
+      "The bird is flying in the sky.",
+      "My mom is cooking dinner.",
+      "The flowers are growing in the garden.",
+      "I am reading a story book."
+    ],
+    "narratives": [
+      "Today I went to the park and played on the swings.",
+      "My family went to the beach last weekend.",
+      "I learned how to ride my bike today.",
+      "We had a birthday party at school.",
+      "The dog ran away but then came back home.",
+      "I found a shiny coin on the ground."
+    ]
+  }
+}

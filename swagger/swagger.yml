@@ -1,0 +1,844 @@
+openapi: 3.0.0
+info:
+  title: FunWattle API
+  description: AI-Powered Speech Therapy Platform API
+  version: 1.0.0
+  contact:
+    name: FunWattle Team Almond
+servers:
+  - url: http://localhost:7000/api
+    description: Development server
+  - url: https://api.funwattle.com/api
+    description: Production server
+
+tags:
+  - name: Auth
+    description: Authentication and user management
+  - name: Profile
+    description: User profile management
+  - name: Content
+    description: Learning content and exercises
+  - name: Assignment
+    description: Task assignments
+  - name: Result
+    description: Exercise results and progress
+  - name: AI
+    description: Azure AI services (speech assessment, TTS)
+  - name: Gamify
+    description: Gamification (coins, shop, inventory)
+  - name: Chat
+    description: Chat rooms and messaging
+  - name: Notification
+    description: User notifications
+
+paths:
+  # ============ Auth ============
+  /auth/register/:
+    post:
+      tags: [Auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                user_type:
+                  type: string
+                  enum: [parent, therapist]
+                  default: parent
+      responses:
+        '201':
+          description: User registered successfully
+        '400':
+          description: Invalid input or email already exists
+
+  /auth/login/:
+    post:
+      tags: [Auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id: { type: string }
+                  email: { type: string }
+                  user_type: { type: string }
+                  subscription_type: { type: string }
+                  token: { type: string }
+        '401':
+          description: Invalid credentials
+
+  /auth/profile/:
+    get:
+      tags: [Auth]
+      summary: Get current user profiles
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User profiles returned
+        '401':
+          description: Authentication required
+
+  /auth/profile/create/:
+    post:
+      tags: [Auth]
+      summary: Create child profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id, name]
+              properties:
+                user_id:
+                  type: string
+                name:
+                  type: string
+                pin:
+                  type: string
+      responses:
+        '201':
+          description: Child profile created
+
+  # ============ Profile ============
+  /profile/create/:
+    post:
+      tags: [Profile]
+      summary: Create profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id: { type: string }
+                name: { type: string }
+                profile_type: { type: string }
+                pin_hash: { type: string }
+                child_details: { type: object }
+      responses:
+        '201':
+          description: Profile created
+
+  /profile/{user_id}/list/:
+    get:
+      tags: [Profile]
+      summary: List user profiles
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of profiles
+        '404':
+          description: User not found
+
+  /profile/{profile_id}/data/:
+    get:
+      tags: [Profile]
+      summary: Get profile details
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Profile details
+        '404':
+          description: Profile not found
+
+  /profile/{profile_id}/coins/:
+    get:
+      tags: [Profile]
+      summary: Get coin balance
+    put:
+      tags: [Profile]
+      summary: Update coin balance
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                coins: { type: integer }
+      responses:
+        '200':
+          description: Coins updated
+
+  /profile/{profile_id}/verify-pin/:
+    post:
+      tags: [Profile]
+      summary: Verify child PIN
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pin: { type: string }
+      responses:
+        '200':
+          description: PIN verification result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid: { type: boolean }
+
+  # ============ Content ============
+  /content/learning_units/:
+    get:
+      tags: [Content]
+      summary: List learning units
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [articulation, language_building, comprehension]
+      responses:
+        '200':
+          description: List of learning units
+
+  /content/{unit_id}/:
+    get:
+      tags: [Content]
+      summary: Get learning unit
+      parameters:
+        - name: unit_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Learning unit details
+        '404':
+          description: Not found
+
+  /content/{unit_id}/exercises/:
+    get:
+      tags: [Content]
+      summary: List exercises for learning unit
+      parameters:
+        - name: unit_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of exercises
+
+  /content/exercise/{exercise_id}/:
+    get:
+      tags: [Content]
+      summary: Get exercise
+      parameters:
+        - name: exercise_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Exercise details
+        '404':
+          description: Not found
+
+  /content/exercise/{exercise_id}/questions/:
+    get:
+      tags: [Content]
+      summary: List questions for exercise
+      parameters:
+        - name: exercise_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of questions
+
+  /content/question/{question_id}/:
+    get:
+      tags: [Content]
+      summary: Get question
+      parameters:
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Question details
+
+  # ============ Assignment ============
+  /assignment/create/:
+    post:
+      tags: [Assignment]
+      summary: Create assignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [learning_unit_id, assigned_to, assigned_by]
+              properties:
+                learning_unit_id: { type: string, format: uuid }
+                assigned_to: { type: string, format: uuid }
+                assigned_by: { type: string, format: uuid }
+                participation_type:
+                  type: string
+                  enum: [required, recommended]
+                  default: required
+                due_date: { type: string, format: date-time }
+                num_question_attempts: { type: integer, default: 3 }
+      responses:
+        '201':
+          description: Assignment created
+        '404':
+          description: Resource not found
+
+  /assignment/{child_id}/assigned_to/:
+    get:
+      tags: [Assignment]
+      summary: List assignments for child
+      parameters:
+        - name: child_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of assignments
+        '404':
+          description: Profile not found
+
+  /assignment/{child_id}/unassign/{learning_unit_id}/:
+    delete:
+      tags: [Assignment]
+      summary: Unassign learning unit
+      parameters:
+        - name: child_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: learning_unit_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Assignment removed
+        '404':
+          description: Not found
+
+  /assignment/{assignment_id}/complete/:
+    put:
+      tags: [Assignment]
+      summary: Mark assignment completed
+      parameters:
+        - name: assignment_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Assignment marked complete
+
+  # ============ Result ============
+  /result/{child_id}/exercise/{exercise_id}/:
+    post:
+      tags: [Result]
+      summary: Submit exercise result
+      parameters:
+        - name: child_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: exercise_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assignment_id: { type: string, format: uuid }
+                time_spent: { type: integer }
+                num_correct: { type: integer }
+                num_incorrect: { type: integer }
+      responses:
+        '201':
+          description: Result submitted
+        '404':
+          description: Resource not found
+
+  /result/{child_id}/question/{question_id}/:
+    post:
+      tags: [Result]
+      summary: Submit question result
+      parameters:
+        - name: child_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                exercise_result_id: { type: string }
+                time_spent: { type: integer }
+                num_correct: { type: integer }
+                num_incorrect: { type: integer }
+      responses:
+        '201':
+          description: Result submitted
+
+  /result/{child_id}/all/:
+    get:
+      tags: [Result]
+      summary: Get all results for child
+      parameters:
+        - name: child_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: All results
+
+  /result/{child_id}/progress/:
+    get:
+      tags: [Result]
+      summary: Get child progress report
+      parameters:
+        - name: child_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Progress report
+
+  /result/{child_id}/report/:
+    get:
+      tags: [Result]
+      summary: Get detailed report
+      parameters:
+        - name: child_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Detailed report
+
+  # ============ AI Services ============
+  /AI/assess_speech/:
+    post:
+      tags: [AI]
+      summary: Assess speech using Azure AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                profile_id: { type: string }
+                exercise_id: { type: string }
+                audio_data: { type: string }
+                expected_text: { type: string }
+      responses:
+        '200':
+          description: Assessment result
+
+  /AI/text_to_speech/:
+    post:
+      tags: [AI]
+      summary: Text to speech using Azure
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text: { type: string }
+      responses:
+        '200':
+          description: Audio response
+
+  # ============ Gamification ============
+  /profile/shop/:
+    get:
+      tags: [Gamify]
+      summary: List shop items
+      responses:
+        '200':
+          description: List of purchasable items
+
+  /profile/{profile_id}/inv/{item_id}/:
+    post:
+      tags: [Gamify]
+      summary: Purchase item
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Item purchased
+
+  /profile/{profile_id}/inventory/:
+    get:
+      tags: [Gamify]
+      summary: List inventory
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Inventory list
+
+  /profile/{profile_id}/equip/{item_id}/:
+    put:
+      tags: [Gamify]
+      summary: Equip item
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Item equipped
+
+  /profile/{profile_id}/unequip/{item_id}/:
+    put:
+      tags: [Gamify]
+      summary: Unequip item
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Item unequipped
+
+  # ============ Chat ============
+  /chat/{profile_id}/rooms/:
+    get:
+      tags: [Chat]
+      summary: List chat rooms
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of chat rooms
+        '404':
+          description: Profile not found
+
+  /chat/rooms/create/:
+    post:
+      tags: [Chat]
+      summary: Create chat room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messenger_1, messenger_2, child]
+              properties:
+                messenger_1: { type: string, format: uuid }
+                messenger_2: { type: string, format: uuid }
+                child: { type: string, format: uuid }
+                room_name: { type: string }
+      responses:
+        '201':
+          description: Chat room created
+
+  /chat/{chat_room_id}/messages/:
+    get:
+      tags: [Chat]
+      summary: List messages in chat room
+      parameters:
+        - name: chat_room_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of messages
+    post:
+      tags: [Chat]
+      summary: Send message
+      parameters:
+        - name: chat_room_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sender, message_content]
+              properties:
+                sender: { type: string, format: uuid }
+                message_content: { type: string }
+      responses:
+        '201':
+          description: Message sent
+
+  # ============ Notification ============
+  /notification/{profile_id}/:
+    get:
+      tags: [Notification]
+      summary: List notifications for profile
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of notifications
+        '404':
+          description: Profile not found
+
+  /notification/{profile_id}/unread_count/:
+    get:
+      tags: [Notification]
+      summary: Get unread notification count
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Unread count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unread_count: { type: integer }
+
+  /notification/{profile_id}/mark_all_read/:
+    put:
+      tags: [Notification]
+      summary: Mark all notifications as read
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: All marked as read
+
+  /notification/{notification_id}/read/:
+    put:
+      tags: [Notification]
+      summary: Mark notification as read
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Marked as read
+        '404':
+          description: Notification not found
+
+  /notification/create/:
+    post:
+      tags: [Notification]
+      summary: Create notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recipient_id, notification_type, title, message]
+              properties:
+                recipient_id: { type: string, format: uuid }
+                notification_type:
+                  type: string
+                  enum: [task_assigned, task_completed, task_reminder, chat_message, coins_earned]
+                title: { type: string }
+                message: { type: string }
+      responses:
+        '201':
+          description: Notification created
+        '400':
+          description: Invalid input
+        '404':
+          description: Recipient not found
+
+  /notification/{notification_id}/:
+    delete:
+      tags: [Notification]
+      summary: Delete notification
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Notification deleted
+        '404':
+          description: Not found
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token from Supabase or development UUID token
